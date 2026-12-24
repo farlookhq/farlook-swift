@@ -13,7 +13,7 @@
 Add the following dependency to `Package.swift` and link the `FarlookSDK` product to your target.
 
 ```swift
-.package(url: "https://github.com/farlookhq/farlook-swift.git", exact: "0.1.0")
+.package(url: "https://github.com/farlookhq/farlook-swift.git", exact: "0.2.0")
 ```
 
 ## Connect your workspace
@@ -57,12 +57,22 @@ FarlookAPI.usage { usage, error in
 | :--- | :--- | :--- |
 | [Find relevant pages](https://farlook.dev/docs/search) | `search` | Ranked results and excerpts |
 | [Read one page](https://farlook.dev/docs/extract) | `extract` | Markdown, text, HTML or structured JSON |
+| [Compare past versions](https://farlook.dev/docs/rewind) | `rewind` | Timeline, archived page or diff |
+| [Read archived pages](https://farlook.dev/docs/contents) | `contents` | Text and per-URL status for up to 10 URLs |
 | [Discover URLs](https://farlook.dev/docs/map) | `map` | Background job |
 | [Read multiple pages](https://farlook.dev/docs/crawl) | `crawl` · `batchExtract` | Background job |
 | [Write a sourced report](https://farlook.dev/docs/research) | `research` | Background job |
 | [Manage jobs](https://farlook.dev/docs/async-jobs) | `jobs` · `job` · `cancelJob` | Status, results or cancellation |
 | [Track delivery](https://farlook.dev/docs/register-webhook) | `registerWebhook` · `webhookStatus` | Webhook delivery status |
 | [Check usage](https://farlook.dev/docs/usage) | `usage` · `logs` | Balance and request history |
+
+## Read a past version
+
+With the `extract` scope, pass `snapshotAsOf` (for example, `2025-01-01`) to
+`extract` to read the latest available capture at or before 00:00 UTC
+on that date. Python uses `snapshot_as_of`. Missing captures never trigger a live fetch.
+Each timeline or returned page costs 1 credit. A comparison costs 2 credits.
+Generated summaries and semantic highlights together add at most 1 credit per page.
 
 ## From request to report
 

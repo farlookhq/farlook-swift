@@ -13,9 +13,54 @@ import AnyCodable
 open class FarlookAPI {
 
     /**
+     Check your API key
+
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func authStatus(apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: AuthStatus200Response?, _ error: Error?) -> Void)) -> RequestTask {
+        return authStatusWithRequestBuilder().execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Check your API key
+     - GET /v1/auth/status
+     - Verify an active workspace API key and list its permissions. Credits are null without the usage scope.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - returns: RequestBuilder<AuthStatus200Response>
+     */
+    open class func authStatusWithRequestBuilder() -> RequestBuilder<AuthStatus200Response> {
+        let localVariablePath = "/v1/auth/status"
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters: [String: Any]? = nil
+
+        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            :
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<AuthStatus200Response>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
      Extract a list of public pages
-     
-     - parameter batchExtractRequest: (body)  
+
+     - parameter batchExtractRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      - parameter apiResponseQueue: The queue on which api response is dispatched.
      - parameter completion: completion handler to receive the data and the error objects
@@ -39,9 +84,9 @@ open class FarlookAPI {
      - Bearer Token:
        - type: http
        - name: bearerAuth
-     - parameter batchExtractRequest: (body)  
+     - parameter batchExtractRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
-     - returns: RequestBuilder<Map202Response> 
+     - returns: RequestBuilder<Map202Response>
      */
     open class func batchExtractWithRequestBuilder(batchExtractRequest: BatchExtractRequest, idempotencyKey: String? = nil) -> RequestBuilder<Map202Response> {
         let localVariablePath = "/v1/batch-extract"
@@ -64,8 +109,8 @@ open class FarlookAPI {
 
     /**
      Cancel a job
-     
-     - parameter id: (path) Job ID returned by map, crawl, batch extract or research. 
+
+     - parameter id: (path) Job ID returned by map, crawl, batch extract or research.
      - parameter apiResponseQueue: The queue on which api response is dispatched.
      - parameter completion: completion handler to receive the data and the error objects
      */
@@ -88,8 +133,8 @@ open class FarlookAPI {
      - Bearer Token:
        - type: http
        - name: bearerAuth
-     - parameter id: (path) Job ID returned by map, crawl, batch extract or research. 
-     - returns: RequestBuilder<CancelJob200Response> 
+     - parameter id: (path) Job ID returned by map, crawl, batch extract or research.
+     - returns: RequestBuilder<CancelJob200Response>
      */
     open class func cancelJobWithRequestBuilder(id: String) -> RequestBuilder<CancelJob200Response> {
         var localVariablePath = "/v1/jobs/{id}/cancel"
@@ -113,9 +158,59 @@ open class FarlookAPI {
     }
 
     /**
+     Read archived pages
+
+     - parameter contentsRequest: (body)
+     - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func contents(contentsRequest: ContentsRequest, idempotencyKey: String? = nil, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: Contents200Response?, _ error: Error?) -> Void)) -> RequestTask {
+        return contentsWithRequestBuilder(contentsRequest: contentsRequest, idempotencyKey: idempotencyKey).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Read archived pages
+     - POST /v1/contents
+     - Read up to ten known URLs by a UTC cutoff. Normalized duplicates count once. Check statuses for missing pages. Never contacts the live site. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter contentsRequest: (body)
+     - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     - returns: RequestBuilder<Contents200Response>
+     */
+    open class func contentsWithRequestBuilder(contentsRequest: ContentsRequest, idempotencyKey: String? = nil) -> RequestBuilder<Contents200Response> {
+        let localVariablePath = "/v1/contents"
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters = JSONEncodingHelper.encodingParameters(forEncodableObject: contentsRequest)
+
+        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey?.encodeToJSON(),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<Contents200Response>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "POST", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
      Read a bounded set of site pages
-     
-     - parameter crawlRequest: (body)  
+
+     - parameter crawlRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      - parameter apiResponseQueue: The queue on which api response is dispatched.
      - parameter completion: completion handler to receive the data and the error objects
@@ -139,9 +234,9 @@ open class FarlookAPI {
      - Bearer Token:
        - type: http
        - name: bearerAuth
-     - parameter crawlRequest: (body)  
+     - parameter crawlRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
-     - returns: RequestBuilder<Map202Response> 
+     - returns: RequestBuilder<Map202Response>
      */
     open class func crawlWithRequestBuilder(crawlRequest: CrawlRequest, idempotencyKey: String? = nil) -> RequestBuilder<Map202Response> {
         let localVariablePath = "/v1/crawl"
@@ -163,9 +258,56 @@ open class FarlookAPI {
     }
 
     /**
+     Schedule page or site checks
+
+     - parameter createMonitorRequest: (body)
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func createMonitor(createMonitorRequest: CreateMonitorRequest, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: CreateMonitor201Response?, _ error: Error?) -> Void)) -> RequestTask {
+        return createMonitorWithRequestBuilder(createMonitorRequest: createMonitorRequest).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Schedule page or site checks
+     - POST /v1/monitors
+     - Create up to 10 schedules per workspace. Identical settings return the existing monitor. Failed checks are free.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter createMonitorRequest: (body)
+     - returns: RequestBuilder<CreateMonitor201Response>
+     */
+    open class func createMonitorWithRequestBuilder(createMonitorRequest: CreateMonitorRequest) -> RequestBuilder<CreateMonitor201Response> {
+        let localVariablePath = "/v1/monitors"
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters = JSONEncodingHelper.encodingParameters(forEncodableObject: createMonitorRequest)
+
+        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            "Content-Type": "application/json",
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<CreateMonitor201Response>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "POST", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
      Turn a page into readable content
-     
-     - parameter extractRequest: (body)  
+
+     - parameter extractRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      - parameter apiResponseQueue: The queue on which api response is dispatched.
      - parameter completion: completion handler to receive the data and the error objects
@@ -185,13 +327,13 @@ open class FarlookAPI {
     /**
      Turn a page into readable content
      - POST /v1/extract
-     - Fetches one public HTML page and extracts its main content. Optional schema requests structured JSON from the configured model. No JavaScript rendering, browser interactions, PDF/OCR or external-provider fallback.
+     - Extracts a public page or supported document, including PDFs with a text layer. A configured renderer can retry dynamic pages. Optional schema requests structured JSON after extraction. Browser actions and OCR are unavailable. Set snapshotAsOf for archive-only extraction with optional summary and highlights. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
      - Bearer Token:
        - type: http
        - name: bearerAuth
-     - parameter extractRequest: (body)  
+     - parameter extractRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
-     - returns: RequestBuilder<Extract200Response> 
+     - returns: RequestBuilder<Extract200Response>
      */
     open class func extractWithRequestBuilder(extractRequest: ExtractRequest, idempotencyKey: String? = nil) -> RequestBuilder<Extract200Response> {
         let localVariablePath = "/v1/extract"
@@ -213,9 +355,59 @@ open class FarlookAPI {
     }
 
     /**
+     Inspect a monitor and its pages
+
+     - parameter id: (path) Monitor ID returned by creation or listing.
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func getMonitor(id: String, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: GetMonitor200Response?, _ error: Error?) -> Void)) -> RequestTask {
+        return getMonitorWithRequestBuilder(id: id).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Inspect a monitor and its pages
+     - GET /v1/monitors/{id}
+     - Read the latest status, alert channels and discovered page schedules for a workspace monitor.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter id: (path) Monitor ID returned by creation or listing.
+     - returns: RequestBuilder<GetMonitor200Response>
+     */
+    open class func getMonitorWithRequestBuilder(id: String) -> RequestBuilder<GetMonitor200Response> {
+        var localVariablePath = "/v1/monitors/{id}"
+        let idPreEscape = "\(APIHelper.mapValueToPathItem(id))"
+        let idPostEscape = idPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{id}", with: idPostEscape, options: .literal, range: nil)
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters: [String: Any]? = nil
+
+        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            :
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<GetMonitor200Response>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
      Get a job and its result
-     
-     - parameter id: (path) Job ID returned by map, crawl, batch extract or research. 
+
+     - parameter id: (path) Job ID returned by map, crawl, batch extract or research.
      - parameter apiResponseQueue: The queue on which api response is dispatched.
      - parameter completion: completion handler to receive the data and the error objects
      */
@@ -238,8 +430,8 @@ open class FarlookAPI {
      - Bearer Token:
        - type: http
        - name: bearerAuth
-     - parameter id: (path) Job ID returned by map, crawl, batch extract or research. 
-     - returns: RequestBuilder<Map202Response> 
+     - parameter id: (path) Job ID returned by map, crawl, batch extract or research.
+     - returns: RequestBuilder<Map202Response>
      */
     open class func jobWithRequestBuilder(id: String) -> RequestBuilder<Map202Response> {
         var localVariablePath = "/v1/jobs/{id}"
@@ -285,7 +477,7 @@ open class FarlookAPI {
 
     /**
      List background jobs
-     
+
      - parameter limit: (query) Page size. (optional, default to 50)
      - parameter cursor: (query) Use next_cursor from the previous response. Newest records first. (optional)
      - parameter type: (query) Filter by operation. (optional)
@@ -316,7 +508,7 @@ open class FarlookAPI {
      - parameter cursor: (query) Use next_cursor from the previous response. Newest records first. (optional)
      - parameter type: (query) Filter by operation. (optional)
      - parameter status: (query) Filter by job status. (optional)
-     - returns: RequestBuilder<Jobs200Response> 
+     - returns: RequestBuilder<Jobs200Response>
      */
     open class func jobsWithRequestBuilder(limit: Int? = nil, cursor: String? = nil, type: ModelType_jobs? = nil, status: Status_jobs? = nil) -> RequestBuilder<Jobs200Response> {
         let localVariablePath = "/v1/jobs"
@@ -353,11 +545,15 @@ open class FarlookAPI {
         case crawl = "crawl"
         case research = "research"
         case batchExtract = "batch_extract"
+        case websiteToMarkdown = "website_to_markdown"
+        case aiReadiness = "ai_readiness"
+        case rewind = "rewind"
+        case contents = "contents"
     }
 
     /**
      List request logs
-     
+
      - parameter limit: (query) Page size. (optional, default to 50)
      - parameter cursor: (query) Use next_cursor from the previous response. Newest records first. (optional)
      - parameter operation: (query) Filter by billed operation. (optional)
@@ -388,7 +584,7 @@ open class FarlookAPI {
      - parameter cursor: (query) Use next_cursor from the previous response. Newest records first. (optional)
      - parameter operation: (query) Filter by billed operation. (optional)
      - parameter statusCode: (query) Filter by HTTP status. (optional)
-     - returns: RequestBuilder<Logs200Response> 
+     - returns: RequestBuilder<Logs200Response>
      */
     open class func logsWithRequestBuilder(limit: Int? = nil, cursor: String? = nil, operation: Operation_logs? = nil, statusCode: Int? = nil) -> RequestBuilder<Logs200Response> {
         let localVariablePath = "/v1/logs"
@@ -416,8 +612,8 @@ open class FarlookAPI {
 
     /**
      Discover page and sitemap URLs
-     
-     - parameter mapRequest: (body)  
+
+     - parameter mapRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      - parameter apiResponseQueue: The queue on which api response is dispatched.
      - parameter completion: completion handler to receive the data and the error objects
@@ -441,9 +637,9 @@ open class FarlookAPI {
      - Bearer Token:
        - type: http
        - name: bearerAuth
-     - parameter mapRequest: (body)  
+     - parameter mapRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
-     - returns: RequestBuilder<Map202Response> 
+     - returns: RequestBuilder<Map202Response>
      */
     open class func mapWithRequestBuilder(mapRequest: MapRequest, idempotencyKey: String? = nil) -> RequestBuilder<Map202Response> {
         let localVariablePath = "/v1/map"
@@ -465,10 +661,110 @@ open class FarlookAPI {
     }
 
     /**
+     Read change history and alert status
+
+     - parameter id: (path) Monitor ID returned by creation or listing.
+     - parameter before: (query) Exclusive cursor from next_before. (optional)
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func monitorHistory(id: String, before: Int? = nil, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: MonitorHistory200Response?, _ error: Error?) -> Void)) -> RequestTask {
+        return monitorHistoryWithRequestBuilder(id: id, before: before).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Read change history and alert status
+     - GET /v1/monitors/{id}/history
+     - Read up to 50 changes per page from the last 365 days, newest first. Use next_before for older changes.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter id: (path) Monitor ID returned by creation or listing.
+     - parameter before: (query) Exclusive cursor from next_before. (optional)
+     - returns: RequestBuilder<MonitorHistory200Response>
+     */
+    open class func monitorHistoryWithRequestBuilder(id: String, before: Int? = nil) -> RequestBuilder<MonitorHistory200Response> {
+        var localVariablePath = "/v1/monitors/{id}/history"
+        let idPreEscape = "\(APIHelper.mapValueToPathItem(id))"
+        let idPostEscape = idPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{id}", with: idPostEscape, options: .literal, range: nil)
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters: [String: Any]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "before": (wrappedValue: before?.encodeToJSON(), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            :
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<MonitorHistory200Response>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
+     List workspace monitors
+
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func monitors(apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: Monitors200Response?, _ error: Error?) -> Void)) -> RequestTask {
+        return monitorsWithRequestBuilder().execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     List workspace monitors
+     - GET /v1/monitors
+     - Read schedules and their latest check status, ordered by URL.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - returns: RequestBuilder<Monitors200Response>
+     */
+    open class func monitorsWithRequestBuilder() -> RequestBuilder<Monitors200Response> {
+        let localVariablePath = "/v1/monitors"
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters: [String: Any]? = nil
+
+        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            :
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<Monitors200Response>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
      Register a completion webhook
-     
-     - parameter id: (path) Job ID returned by map, crawl, batch extract or research. 
-     - parameter registerWebhookRequest: (body)  
+
+     - parameter id: (path) Job ID returned by map, crawl, batch extract or research.
+     - parameter registerWebhookRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      - parameter apiResponseQueue: The queue on which api response is dispatched.
      - parameter completion: completion handler to receive the data and the error objects
@@ -492,10 +788,10 @@ open class FarlookAPI {
      - Bearer Token:
        - type: http
        - name: bearerAuth
-     - parameter id: (path) Job ID returned by map, crawl, batch extract or research. 
-     - parameter registerWebhookRequest: (body)  
+     - parameter id: (path) Job ID returned by map, crawl, batch extract or research.
+     - parameter registerWebhookRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
-     - returns: RequestBuilder<WebhookStatus200Response> 
+     - returns: RequestBuilder<WebhookStatus200Response>
      */
     open class func registerWebhookWithRequestBuilder(id: String, registerWebhookRequest: RegisterWebhookRequest, idempotencyKey: String? = nil) -> RequestBuilder<WebhookStatus200Response> {
         var localVariablePath = "/v1/jobs/{id}/webhook"
@@ -521,8 +817,8 @@ open class FarlookAPI {
 
     /**
      Generate a source-linked report
-     
-     - parameter researchRequest: (body)  
+
+     - parameter researchRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      - parameter apiResponseQueue: The queue on which api response is dispatched.
      - parameter completion: completion handler to receive the data and the error objects
@@ -542,13 +838,13 @@ open class FarlookAPI {
     /**
      Generate a source-linked report
      - POST /v1/research
-     - Searches for up to 10 source URLs for mini or 20 for pro, then extracts their main text before report generation. The maximum is reserved upfront; unused credits are returned after settlement. Up to four extractions run concurrently within a 120-second source budget. Failed sources are excluded and listed in source_errors; if none succeed, the job fails and its reservation is refunded. The model receives at most 6,000 characters per successful page. evidence_type is extracted_pages. Citation identifiers are checked; this is not independent fact verification or iterative research.
+     - Searches for up to 10 source URLs in either mode, then extracts their main text before report generation. The maximum is reserved upfront; unused credits are returned after settlement. Up to four extractions run concurrently within a 120-second source budget. Failed sources are excluded and listed in source_errors; if none succeed, the job fails and its reservation is refunded. The model receives at most 6,000 characters per successful page. evidence_type is extracted_pages. Citation identifiers are checked; this is not independent fact verification or iterative research.
      - Bearer Token:
        - type: http
        - name: bearerAuth
-     - parameter researchRequest: (body)  
+     - parameter researchRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
-     - returns: RequestBuilder<Map202Response> 
+     - returns: RequestBuilder<Map202Response>
      */
     open class func researchWithRequestBuilder(researchRequest: ResearchRequest, idempotencyKey: String? = nil) -> RequestBuilder<Map202Response> {
         let localVariablePath = "/v1/research"
@@ -570,9 +866,59 @@ open class FarlookAPI {
     }
 
     /**
+     Inspect page history
+
+     - parameter rewindRequest: (body)
+     - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func rewind(rewindRequest: RewindRequest, idempotencyKey: String? = nil, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: Rewind200Response?, _ error: Error?) -> Void)) -> RequestTask {
+        return rewindWithRequestBuilder(rewindRequest: rewindRequest, idempotencyKey: idempotencyKey).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Inspect page history
+     - POST /v1/rewind
+     - Read one archived URL with snapshotAsOf. For diff add compareAsOf and formats [\"diff\"]. For recent capture dates use formats [\"timeline\"] alone. Coverage is limited to the three latest eligible collections per cutoff. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter rewindRequest: (body)
+     - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     - returns: RequestBuilder<Rewind200Response>
+     */
+    open class func rewindWithRequestBuilder(rewindRequest: RewindRequest, idempotencyKey: String? = nil) -> RequestBuilder<Rewind200Response> {
+        let localVariablePath = "/v1/rewind"
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters = JSONEncodingHelper.encodingParameters(forEncodableObject: rewindRequest)
+
+        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey?.encodeToJSON(),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<Rewind200Response>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "POST", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
      Find pages across the web
-     
-     - parameter searchRequest: (body)  
+
+     - parameter searchRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      - parameter apiResponseQueue: The queue on which api response is dispatched.
      - parameter completion: completion handler to receive the data and the error objects
@@ -592,13 +938,13 @@ open class FarlookAPI {
     /**
      Find pages across the web
      - POST /v1/search
-     - Returns ranked search results and formatted search excerpts. Basic and advanced use the same backend. Requested results are billed in blocks of ten.
+     - Returns up to 10 ranked search results and formatted excerpts. Basic and advanced use the same backend and price.
      - Bearer Token:
        - type: http
        - name: bearerAuth
-     - parameter searchRequest: (body)  
+     - parameter searchRequest: (body)
      - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
-     - returns: RequestBuilder<Search200Response> 
+     - returns: RequestBuilder<Search200Response>
      */
     open class func searchWithRequestBuilder(searchRequest: SearchRequest, idempotencyKey: String? = nil) -> RequestBuilder<Search200Response> {
         let localVariablePath = "/v1/search"
@@ -620,8 +966,58 @@ open class FarlookAPI {
     }
 
     /**
+     Stop a monitor and delete its history
+
+     - parameter id: (path) Monitor ID returned by creation or listing.
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func stopMonitor(id: String, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: StopMonitor200Response?, _ error: Error?) -> Void)) -> RequestTask {
+        return stopMonitorWithRequestBuilder(id: id).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Stop a monitor and delete its history
+     - DELETE /v1/monitors/{id}
+     - Permanently delete the schedule, snapshots, history and pending notifications.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter id: (path) Monitor ID returned by creation or listing.
+     - returns: RequestBuilder<StopMonitor200Response>
+     */
+    open class func stopMonitorWithRequestBuilder(id: String) -> RequestBuilder<StopMonitor200Response> {
+        var localVariablePath = "/v1/monitors/{id}"
+        let idPreEscape = "\(APIHelper.mapValueToPathItem(id))"
+        let idPostEscape = idPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{id}", with: idPostEscape, options: .literal, range: nil)
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters: [String: Any]? = nil
+
+        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            :
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<StopMonitor200Response>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "DELETE", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
      Read your workspace balance
-     
+
      - parameter apiResponseQueue: The queue on which api response is dispatched.
      - parameter completion: completion handler to receive the data and the error objects
      */
@@ -644,7 +1040,7 @@ open class FarlookAPI {
      - Bearer Token:
        - type: http
        - name: bearerAuth
-     - returns: RequestBuilder<Usage200Response> 
+     - returns: RequestBuilder<Usage200Response>
      */
     open class func usageWithRequestBuilder() -> RequestBuilder<Usage200Response> {
         let localVariablePath = "/v1/usage"
@@ -666,8 +1062,8 @@ open class FarlookAPI {
 
     /**
      Read webhook delivery status
-     
-     - parameter id: (path) Job ID returned by map, crawl, batch extract or research. 
+
+     - parameter id: (path) Job ID returned by map, crawl, batch extract or research.
      - parameter apiResponseQueue: The queue on which api response is dispatched.
      - parameter completion: completion handler to receive the data and the error objects
      */
@@ -690,8 +1086,8 @@ open class FarlookAPI {
      - Bearer Token:
        - type: http
        - name: bearerAuth
-     - parameter id: (path) Job ID returned by map, crawl, batch extract or research. 
-     - returns: RequestBuilder<WebhookStatus200Response> 
+     - parameter id: (path) Job ID returned by map, crawl, batch extract or research.
+     - returns: RequestBuilder<WebhookStatus200Response>
      */
     open class func webhookStatusWithRequestBuilder(id: String) -> RequestBuilder<WebhookStatus200Response> {
         var localVariablePath = "/v1/jobs/{id}/webhook"

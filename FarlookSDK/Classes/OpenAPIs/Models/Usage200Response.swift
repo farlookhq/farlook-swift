@@ -19,12 +19,20 @@ public struct Usage200Response: Codable, JSONEncodable, Hashable {
     public var currency: Currency
     public var usdBalanceCents: Int
     public var plan: String
+    public var keyExpiresAt: Date?
+    /** Lifetime credit limit, or null for unlimited keys. */
+    public var keyCreditLimit: Int?
+    /** Includes pending reservations. Null for unlimited keys. */
+    public var keyCreditsUsed: Int?
 
-    public init(credits: Int, currency: Currency, usdBalanceCents: Int, plan: String) {
+    public init(credits: Int, currency: Currency, usdBalanceCents: Int, plan: String, keyExpiresAt: Date?, keyCreditLimit: Int?, keyCreditsUsed: Int?) {
         self.credits = credits
         self.currency = currency
         self.usdBalanceCents = usdBalanceCents
         self.plan = plan
+        self.keyExpiresAt = keyExpiresAt
+        self.keyCreditLimit = keyCreditLimit
+        self.keyCreditsUsed = keyCreditsUsed
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -32,6 +40,9 @@ public struct Usage200Response: Codable, JSONEncodable, Hashable {
         case currency
         case usdBalanceCents = "usd_balance_cents"
         case plan
+        case keyExpiresAt = "key_expires_at"
+        case keyCreditLimit = "key_credit_limit"
+        case keyCreditsUsed = "key_credits_used"
     }
 
     // Encodable protocol methods
@@ -42,6 +53,9 @@ public struct Usage200Response: Codable, JSONEncodable, Hashable {
         try container.encode(currency, forKey: .currency)
         try container.encode(usdBalanceCents, forKey: .usdBalanceCents)
         try container.encode(plan, forKey: .plan)
+        try container.encode(keyExpiresAt, forKey: .keyExpiresAt)
+        try container.encode(keyCreditLimit, forKey: .keyCreditLimit)
+        try container.encode(keyCreditsUsed, forKey: .keyCreditsUsed)
     }
 }
 

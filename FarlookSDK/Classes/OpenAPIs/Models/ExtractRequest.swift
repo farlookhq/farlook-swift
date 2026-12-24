@@ -26,12 +26,21 @@ public struct ExtractRequest: Codable, JSONEncodable, Hashable {
     public var includeRawHtml: Bool? = false
     /** Optional bounded JSON Schema (object, arrays and primitive types; no external references). */
     public var schema: AnyCodable?
+    /** Latest archived version by YYYY-MM-DD at 00:00 UTC, or an exact UTC cutoff like 2025-01-01T12:00:00.000Z. No live fetch. */
+    public var snapshotAsOf: String?
+    /** Request a summary with true or an object. Optional bounded JSON Schema for structured results. */
+    public var summary: [String: AnyCodable]?
+    /** Request excerpts with true or an object. Set semantic to use AI. */
+    public var highlights: [String: AnyCodable]?
 
-    public init(url: String, formats: Set<Formats>? = nil, includeRawHtml: Bool? = false, schema: AnyCodable? = nil) {
+    public init(url: String, formats: Set<Formats>? = nil, includeRawHtml: Bool? = false, schema: AnyCodable? = nil, snapshotAsOf: String? = nil, summary: [String: AnyCodable]? = nil, highlights: [String: AnyCodable]? = nil) {
         self.url = url
         self.formats = formats
         self.includeRawHtml = includeRawHtml
         self.schema = schema
+        self.snapshotAsOf = snapshotAsOf
+        self.summary = summary
+        self.highlights = highlights
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -39,6 +48,9 @@ public struct ExtractRequest: Codable, JSONEncodable, Hashable {
         case formats
         case includeRawHtml = "include_raw_html"
         case schema
+        case snapshotAsOf
+        case summary
+        case highlights
     }
 
     // Encodable protocol methods
@@ -49,6 +61,9 @@ public struct ExtractRequest: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(formats, forKey: .formats)
         try container.encodeIfPresent(includeRawHtml, forKey: .includeRawHtml)
         try container.encodeIfPresent(schema, forKey: .schema)
+        try container.encodeIfPresent(snapshotAsOf, forKey: .snapshotAsOf)
+        try container.encodeIfPresent(summary, forKey: .summary)
+        try container.encodeIfPresent(highlights, forKey: .highlights)
     }
 }
 

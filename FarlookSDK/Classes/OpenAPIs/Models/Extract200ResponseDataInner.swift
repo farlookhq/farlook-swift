@@ -20,8 +20,17 @@ public struct Extract200ResponseDataInner: Codable, JSONEncodable, Hashable {
     public var content: Search200ResponseContent
     public var rawHtml: String?
     public var json: AnyCodable?
+    public var capturedAt: String?
+    public var author: String?
+    public var publishedDate: String?
+    /** Plain text, a validated structured object or null when structured output is unavailable. */
+    public var summary: AnyCodable?
+    public var summarySource: String?
+    public var highlights: [String]?
+    public var highlightsSource: String?
+    public var sample: Bool?
 
-    public init(url: String, title: String?, description: String?, links: Extract200ResponseDataInnerLinks, content: Search200ResponseContent, rawHtml: String? = nil, json: AnyCodable? = nil) {
+    public init(url: String, title: String?, description: String?, links: Extract200ResponseDataInnerLinks, content: Search200ResponseContent, rawHtml: String? = nil, json: AnyCodable? = nil, capturedAt: String? = nil, author: String? = nil, publishedDate: String? = nil, summary: AnyCodable? = nil, summarySource: String? = nil, highlights: [String]? = nil, highlightsSource: String? = nil, sample: Bool? = nil) {
         self.url = url
         self.title = title
         self.description = description
@@ -29,6 +38,14 @@ public struct Extract200ResponseDataInner: Codable, JSONEncodable, Hashable {
         self.content = content
         self.rawHtml = rawHtml
         self.json = json
+        self.capturedAt = capturedAt
+        self.author = author
+        self.publishedDate = publishedDate
+        self.summary = summary
+        self.summarySource = summarySource
+        self.highlights = highlights
+        self.highlightsSource = highlightsSource
+        self.sample = sample
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -39,6 +56,14 @@ public struct Extract200ResponseDataInner: Codable, JSONEncodable, Hashable {
         case content
         case rawHtml = "raw_html"
         case json
+        case capturedAt
+        case author
+        case publishedDate
+        case summary
+        case summarySource
+        case highlights
+        case highlightsSource
+        case sample
     }
 
     // Encodable protocol methods
@@ -52,6 +77,14 @@ public struct Extract200ResponseDataInner: Codable, JSONEncodable, Hashable {
         try container.encode(content, forKey: .content)
         try container.encodeIfPresent(rawHtml, forKey: .rawHtml)
         try container.encodeIfPresent(json, forKey: .json)
+        try container.encodeIfPresent(capturedAt, forKey: .capturedAt)
+        try container.encodeIfPresent(author, forKey: .author)
+        try container.encodeIfPresent(publishedDate, forKey: .publishedDate)
+        try container.encodeIfPresent(summary, forKey: .summary)
+        try container.encodeIfPresent(summarySource, forKey: .summarySource)
+        try container.encodeIfPresent(highlights, forKey: .highlights)
+        try container.encodeIfPresent(highlightsSource, forKey: .highlightsSource)
+        try container.encodeIfPresent(sample, forKey: .sample)
     }
 }
 

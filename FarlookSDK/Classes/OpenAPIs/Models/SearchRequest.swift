@@ -22,7 +22,7 @@ public struct SearchRequest: Codable, JSONEncodable, Hashable {
         case html = "html"
     }
     public static let queryRule = StringRule(minLength: 1, maxLength: nil, pattern: nil)
-    public static let maxResultsRule = NumericRule<Int>(minimum: 1, exclusiveMinimum: false, maximum: 20, exclusiveMaximum: false, multipleOf: nil)
+    public static let maxResultsRule = NumericRule<Int>(minimum: 1, exclusiveMinimum: false, maximum: 10, exclusiveMaximum: false, multipleOf: nil)
     public static let formatsRule = ArrayRule(minItems: 1, maxItems: 3, uniqueItems: true)
     /** Nonempty search query. */
     public var query: String
