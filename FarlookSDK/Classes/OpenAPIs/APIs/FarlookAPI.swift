@@ -305,6 +305,357 @@ open class FarlookAPI {
     }
 
     /**
+     Call a Farlook Data method
+
+     - parameter platform: (path) Platform identifier, e.g. twitter.
+     - parameter method: (path) Method identifier, e.g. profile.
+     - parameter requestBody: (body)
+     - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func dataCall(platform: String, method: String, requestBody: [String: AnyCodable], idempotencyKey: String? = nil, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: [String: AnyCodable]?, _ error: Error?) -> Void)) -> RequestTask {
+        return dataCallWithRequestBuilder(platform: platform, method: method, requestBody: requestBody, idempotencyKey: idempotencyKey).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Call a Farlook Data method
+     - POST /v1/data/{platform}/{method}
+     - Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter platform: (path) Platform identifier, e.g. twitter.
+     - parameter method: (path) Method identifier, e.g. profile.
+     - parameter requestBody: (body)
+     - parameter idempotencyKey: (header) Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     - returns: RequestBuilder<[String: AnyCodable]>
+     */
+    open class func dataCallWithRequestBuilder(platform: String, method: String, requestBody: [String: AnyCodable], idempotencyKey: String? = nil) -> RequestBuilder<[String: AnyCodable]> {
+        var localVariablePath = "/v1/data/{platform}/{method}"
+        let platformPreEscape = "\(APIHelper.mapValueToPathItem(platform))"
+        let platformPostEscape = platformPreEscape.range(of: #"\A[a-z][a-z0-9_]{0,39}\z"#, options: .regularExpression) == nil ? "-" : platformPreEscape
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{platform}", with: platformPostEscape, options: .literal, range: nil)
+        let methodPreEscape = "\(APIHelper.mapValueToPathItem(method))"
+        let methodPostEscape = methodPreEscape.range(of: #"\A[a-z][a-z0-9_]{0,79}\z"#, options: .regularExpression) == nil ? "-" : methodPreEscape
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{method}", with: methodPostEscape, options: .literal, range: nil)
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters = JSONEncodingHelper.encodingParameters(forEncodableObject: requestBody)
+
+        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey?.encodeToJSON(),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<[String: AnyCodable]>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "POST", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
+     Read Data categories
+
+     - parameter category: (query) Catalog category. (optional)
+     - parameter platform: (query) Catalog platform. (optional)
+     - parameter q: (query) Catalog q. (optional)
+     - parameter limit: (query) Catalog limit. (optional)
+     - parameter cursor: (query) Catalog cursor. (optional)
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func dataCategories(category: String? = nil, platform: String? = nil, q: String? = nil, limit: Int? = nil, cursor: String? = nil, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: [String: AnyCodable]?, _ error: Error?) -> Void)) -> RequestTask {
+        return dataCategoriesWithRequestBuilder(category: category, platform: platform, q: q, limit: limit, cursor: cursor).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Read Data categories
+     - GET /v1/data/categories
+     - List the categories visible to this key. Filter by category, platform or search text.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter category: (query) Catalog category. (optional)
+     - parameter platform: (query) Catalog platform. (optional)
+     - parameter q: (query) Catalog q. (optional)
+     - parameter limit: (query) Catalog limit. (optional)
+     - parameter cursor: (query) Catalog cursor. (optional)
+     - returns: RequestBuilder<[String: AnyCodable]>
+     */
+    open class func dataCategoriesWithRequestBuilder(category: String? = nil, platform: String? = nil, q: String? = nil, limit: Int? = nil, cursor: String? = nil) -> RequestBuilder<[String: AnyCodable]> {
+        let localVariablePath = "/v1/data/categories"
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters: [String: Any]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "category": (wrappedValue: category?.encodeToJSON(), isExplode: true),
+            "platform": (wrappedValue: platform?.encodeToJSON(), isExplode: true),
+            "q": (wrappedValue: q?.encodeToJSON(), isExplode: true),
+            "limit": (wrappedValue: limit?.encodeToJSON(), isExplode: true),
+            "cursor": (wrappedValue: cursor?.encodeToJSON(), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            :
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<[String: AnyCodable]>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
+     Read Data method
+
+     - parameter platform: (path) Platform identifier.
+     - parameter method: (path) Method identifier.
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func dataMethod(platform: String, method: String, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: [String: AnyCodable]?, _ error: Error?) -> Void)) -> RequestTask {
+        return dataMethodWithRequestBuilder(platform: platform, method: method).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Read Data method
+     - GET /v1/data/methods/{platform}/{method}
+     - Inspect the input and output schemas, page price, limits and examples for one method.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter platform: (path) Platform identifier.
+     - parameter method: (path) Method identifier.
+     - returns: RequestBuilder<[String: AnyCodable]>
+     */
+    open class func dataMethodWithRequestBuilder(platform: String, method: String) -> RequestBuilder<[String: AnyCodable]> {
+        var localVariablePath = "/v1/data/methods/{platform}/{method}"
+        let platformPreEscape = "\(APIHelper.mapValueToPathItem(platform))"
+        let platformPostEscape = platformPreEscape.range(of: #"\A[a-z][a-z0-9_]{0,39}\z"#, options: .regularExpression) == nil ? "-" : platformPreEscape
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{platform}", with: platformPostEscape, options: .literal, range: nil)
+        let methodPreEscape = "\(APIHelper.mapValueToPathItem(method))"
+        let methodPostEscape = methodPreEscape.range(of: #"\A[a-z][a-z0-9_]{0,79}\z"#, options: .regularExpression) == nil ? "-" : methodPreEscape
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{method}", with: methodPostEscape, options: .literal, range: nil)
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters: [String: Any]? = nil
+
+        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            :
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<[String: AnyCodable]>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
+     Read Data methods
+
+     - parameter category: (query) Catalog category. (optional)
+     - parameter platform: (query) Catalog platform. (optional)
+     - parameter q: (query) Catalog q. (optional)
+     - parameter limit: (query) Catalog limit. (optional)
+     - parameter cursor: (query) Catalog cursor. (optional)
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func dataMethods(category: String? = nil, platform: String? = nil, q: String? = nil, limit: Int? = nil, cursor: String? = nil, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: [String: AnyCodable]?, _ error: Error?) -> Void)) -> RequestTask {
+        return dataMethodsWithRequestBuilder(category: category, platform: platform, q: q, limit: limit, cursor: cursor).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Read Data methods
+     - GET /v1/data/methods
+     - Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter category: (query) Catalog category. (optional)
+     - parameter platform: (query) Catalog platform. (optional)
+     - parameter q: (query) Catalog q. (optional)
+     - parameter limit: (query) Catalog limit. (optional)
+     - parameter cursor: (query) Catalog cursor. (optional)
+     - returns: RequestBuilder<[String: AnyCodable]>
+     */
+    open class func dataMethodsWithRequestBuilder(category: String? = nil, platform: String? = nil, q: String? = nil, limit: Int? = nil, cursor: String? = nil) -> RequestBuilder<[String: AnyCodable]> {
+        let localVariablePath = "/v1/data/methods"
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters: [String: Any]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "category": (wrappedValue: category?.encodeToJSON(), isExplode: true),
+            "platform": (wrappedValue: platform?.encodeToJSON(), isExplode: true),
+            "q": (wrappedValue: q?.encodeToJSON(), isExplode: true),
+            "limit": (wrappedValue: limit?.encodeToJSON(), isExplode: true),
+            "cursor": (wrappedValue: cursor?.encodeToJSON(), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            :
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<[String: AnyCodable]>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
+     Read Data platform
+
+     - parameter platform: (path) Platform identifier.
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func dataPlatform(platform: String, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: [String: AnyCodable]?, _ error: Error?) -> Void)) -> RequestTask {
+        return dataPlatformWithRequestBuilder(platform: platform).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Read Data platform
+     - GET /v1/data/platforms/{platform}
+     - Look up a platform and its category identifiers. Use the platform filter to list its methods.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter platform: (path) Platform identifier.
+     - returns: RequestBuilder<[String: AnyCodable]>
+     */
+    open class func dataPlatformWithRequestBuilder(platform: String) -> RequestBuilder<[String: AnyCodable]> {
+        var localVariablePath = "/v1/data/platforms/{platform}"
+        let platformPreEscape = "\(APIHelper.mapValueToPathItem(platform))"
+        let platformPostEscape = platformPreEscape.range(of: #"\A[a-z][a-z0-9_]{0,39}\z"#, options: .regularExpression) == nil ? "-" : platformPreEscape
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{platform}", with: platformPostEscape, options: .literal, range: nil)
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters: [String: Any]? = nil
+
+        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            :
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<[String: AnyCodable]>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
+     Read Data platforms
+
+     - parameter category: (query) Catalog category. (optional)
+     - parameter platform: (query) Catalog platform. (optional)
+     - parameter q: (query) Catalog q. (optional)
+     - parameter limit: (query) Catalog limit. (optional)
+     - parameter cursor: (query) Catalog cursor. (optional)
+     - parameter apiResponseQueue: The queue on which api response is dispatched.
+     - parameter completion: completion handler to receive the data and the error objects
+     */
+    @discardableResult
+    open class func dataPlatforms(category: String? = nil, platform: String? = nil, q: String? = nil, limit: Int? = nil, cursor: String? = nil, apiResponseQueue: DispatchQueue = FarlookSDKAPI.apiResponseQueue, completion: @escaping ((_ data: [String: AnyCodable]?, _ error: Error?) -> Void)) -> RequestTask {
+        return dataPlatformsWithRequestBuilder(category: category, platform: platform, q: q, limit: limit, cursor: cursor).execute(apiResponseQueue) { result in
+            switch result {
+            case let .success(response):
+                completion(response.body, nil)
+            case let .failure(error):
+                completion(nil, error)
+            }
+        }
+    }
+
+    /**
+     Read Data platforms
+     - GET /v1/data/platforms
+     - Find platforms by name or identifier.
+     - Bearer Token:
+       - type: http
+       - name: bearerAuth
+     - parameter category: (query) Catalog category. (optional)
+     - parameter platform: (query) Catalog platform. (optional)
+     - parameter q: (query) Catalog q. (optional)
+     - parameter limit: (query) Catalog limit. (optional)
+     - parameter cursor: (query) Catalog cursor. (optional)
+     - returns: RequestBuilder<[String: AnyCodable]>
+     */
+    open class func dataPlatformsWithRequestBuilder(category: String? = nil, platform: String? = nil, q: String? = nil, limit: Int? = nil, cursor: String? = nil) -> RequestBuilder<[String: AnyCodable]> {
+        let localVariablePath = "/v1/data/platforms"
+        let localVariableURLString = FarlookSDKAPI.basePath + localVariablePath
+        let localVariableParameters: [String: Any]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "category": (wrappedValue: category?.encodeToJSON(), isExplode: true),
+            "platform": (wrappedValue: platform?.encodeToJSON(), isExplode: true),
+            "q": (wrappedValue: q?.encodeToJSON(), isExplode: true),
+            "limit": (wrappedValue: limit?.encodeToJSON(), isExplode: true),
+            "cursor": (wrappedValue: cursor?.encodeToJSON(), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: Any?] = [
+            :
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<[String: AnyCodable]>.Type = FarlookSDKAPI.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
+    }
+
+    /**
      Turn a page into readable content
 
      - parameter extractRequest: (body)
@@ -547,6 +898,8 @@ open class FarlookAPI {
         case batchExtract = "batch_extract"
         case websiteToMarkdown = "website_to_markdown"
         case aiReadiness = "ai_readiness"
+        case social = "social"
+        case data = "data"
         case rewind = "rewind"
         case contents = "contents"
     }

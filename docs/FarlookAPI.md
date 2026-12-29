@@ -10,6 +10,12 @@ Method | HTTP request | Description
 [**contents**](FarlookAPI.md#contents) | **POST** /v1/contents | Read archived pages
 [**crawl**](FarlookAPI.md#crawl) | **POST** /v1/crawl | Read a bounded set of site pages
 [**createMonitor**](FarlookAPI.md#createmonitor) | **POST** /v1/monitors | Schedule page or site checks
+[**dataCall**](FarlookAPI.md#datacall) | **POST** /v1/data/{platform}/{method} | Call a Farlook Data method
+[**dataCategories**](FarlookAPI.md#datacategories) | **GET** /v1/data/categories | Read Data categories
+[**dataMethod**](FarlookAPI.md#datamethod) | **GET** /v1/data/methods/{platform}/{method} | Read Data method
+[**dataMethods**](FarlookAPI.md#datamethods) | **GET** /v1/data/methods | Read Data methods
+[**dataPlatform**](FarlookAPI.md#dataplatform) | **GET** /v1/data/platforms/{platform} | Read Data platform
+[**dataPlatforms**](FarlookAPI.md#dataplatforms) | **GET** /v1/data/platforms | Read Data platforms
 [**extract**](FarlookAPI.md#extract) | **POST** /v1/extract | Turn a page into readable content
 [**getMonitor**](FarlookAPI.md#getmonitor) | **GET** /v1/monitors/{id} | Inspect a monitor and its pages
 [**job**](FarlookAPI.md#job) | **GET** /v1/jobs/{id} | Get a job and its result
@@ -325,6 +331,338 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **dataCall**
+```swift
+    open class func dataCall(platform: String, method: String, requestBody: [String: AnyCodable], idempotencyKey: String? = nil, completion: @escaping (_ data: [String: AnyCodable]?, _ error: Error?) -> Void)
+```
+
+Call a Farlook Data method
+
+Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+
+### Example
+```swift
+// The following code samples are still beta. For any issue, please report via http://github.com/OpenAPITools/openapi-generator/issues/new
+import FarlookSDK
+
+let platform = "platform_example" // String | Platform identifier, e.g. twitter.
+let method = "method_example" // String | Method identifier, e.g. profile.
+let requestBody = "TODO" // [String: AnyCodable] |
+let idempotencyKey = "idempotencyKey_example" // String | Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+
+// Call a Farlook Data method
+FarlookAPI.dataCall(platform: platform, method: method, requestBody: requestBody, idempotencyKey: idempotencyKey) { (response, error) in
+    guard error == nil else {
+        print(error)
+        return
+    }
+
+    if (response) {
+        dump(response)
+    }
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **platform** | **String** | Platform identifier, e.g. twitter. |
+ **method** | **String** | Method identifier, e.g. profile. |
+ **requestBody** | [**[String: AnyCodable]**](AnyCodable.md) |  |
+ **idempotencyKey** | **String** | Use a unique key per logical operation and reuse it for retries with identical input. | [optional]
+
+### Return type
+
+**[String: AnyCodable]**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **dataCategories**
+```swift
+    open class func dataCategories(category: String? = nil, platform: String? = nil, q: String? = nil, limit: Int? = nil, cursor: String? = nil, completion: @escaping (_ data: [String: AnyCodable]?, _ error: Error?) -> Void)
+```
+
+Read Data categories
+
+List the categories visible to this key. Filter by category, platform or search text.
+
+### Example
+```swift
+// The following code samples are still beta. For any issue, please report via http://github.com/OpenAPITools/openapi-generator/issues/new
+import FarlookSDK
+
+let category = "category_example" // String | Catalog category. (optional)
+let platform = "platform_example" // String | Catalog platform. (optional)
+let q = "q_example" // String | Catalog q. (optional)
+let limit = 987 // Int | Catalog limit. (optional)
+let cursor = "cursor_example" // String | Catalog cursor. (optional)
+
+// Read Data categories
+FarlookAPI.dataCategories(category: category, platform: platform, q: q, limit: limit, cursor: cursor) { (response, error) in
+    guard error == nil else {
+        print(error)
+        return
+    }
+
+    if (response) {
+        dump(response)
+    }
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **category** | **String** | Catalog category. | [optional]
+ **platform** | **String** | Catalog platform. | [optional]
+ **q** | **String** | Catalog q. | [optional]
+ **limit** | **Int** | Catalog limit. | [optional]
+ **cursor** | **String** | Catalog cursor. | [optional]
+
+### Return type
+
+**[String: AnyCodable]**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **dataMethod**
+```swift
+    open class func dataMethod(platform: String, method: String, completion: @escaping (_ data: [String: AnyCodable]?, _ error: Error?) -> Void)
+```
+
+Read Data method
+
+Inspect the input and output schemas, page price, limits and examples for one method.
+
+### Example
+```swift
+// The following code samples are still beta. For any issue, please report via http://github.com/OpenAPITools/openapi-generator/issues/new
+import FarlookSDK
+
+let platform = "platform_example" // String | Platform identifier.
+let method = "method_example" // String | Method identifier.
+
+// Read Data method
+FarlookAPI.dataMethod(platform: platform, method: method) { (response, error) in
+    guard error == nil else {
+        print(error)
+        return
+    }
+
+    if (response) {
+        dump(response)
+    }
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **platform** | **String** | Platform identifier. |
+ **method** | **String** | Method identifier. |
+
+### Return type
+
+**[String: AnyCodable]**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **dataMethods**
+```swift
+    open class func dataMethods(category: String? = nil, platform: String? = nil, q: String? = nil, limit: Int? = nil, cursor: String? = nil, completion: @escaping (_ data: [String: AnyCodable]?, _ error: Error?) -> Void)
+```
+
+Read Data methods
+
+Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+
+### Example
+```swift
+// The following code samples are still beta. For any issue, please report via http://github.com/OpenAPITools/openapi-generator/issues/new
+import FarlookSDK
+
+let category = "category_example" // String | Catalog category. (optional)
+let platform = "platform_example" // String | Catalog platform. (optional)
+let q = "q_example" // String | Catalog q. (optional)
+let limit = 987 // Int | Catalog limit. (optional)
+let cursor = "cursor_example" // String | Catalog cursor. (optional)
+
+// Read Data methods
+FarlookAPI.dataMethods(category: category, platform: platform, q: q, limit: limit, cursor: cursor) { (response, error) in
+    guard error == nil else {
+        print(error)
+        return
+    }
+
+    if (response) {
+        dump(response)
+    }
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **category** | **String** | Catalog category. | [optional]
+ **platform** | **String** | Catalog platform. | [optional]
+ **q** | **String** | Catalog q. | [optional]
+ **limit** | **Int** | Catalog limit. | [optional]
+ **cursor** | **String** | Catalog cursor. | [optional]
+
+### Return type
+
+**[String: AnyCodable]**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **dataPlatform**
+```swift
+    open class func dataPlatform(platform: String, completion: @escaping (_ data: [String: AnyCodable]?, _ error: Error?) -> Void)
+```
+
+Read Data platform
+
+Look up a platform and its category identifiers. Use the platform filter to list its methods.
+
+### Example
+```swift
+// The following code samples are still beta. For any issue, please report via http://github.com/OpenAPITools/openapi-generator/issues/new
+import FarlookSDK
+
+let platform = "platform_example" // String | Platform identifier.
+
+// Read Data platform
+FarlookAPI.dataPlatform(platform: platform) { (response, error) in
+    guard error == nil else {
+        print(error)
+        return
+    }
+
+    if (response) {
+        dump(response)
+    }
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **platform** | **String** | Platform identifier. |
+
+### Return type
+
+**[String: AnyCodable]**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **dataPlatforms**
+```swift
+    open class func dataPlatforms(category: String? = nil, platform: String? = nil, q: String? = nil, limit: Int? = nil, cursor: String? = nil, completion: @escaping (_ data: [String: AnyCodable]?, _ error: Error?) -> Void)
+```
+
+Read Data platforms
+
+Find platforms by name or identifier.
+
+### Example
+```swift
+// The following code samples are still beta. For any issue, please report via http://github.com/OpenAPITools/openapi-generator/issues/new
+import FarlookSDK
+
+let category = "category_example" // String | Catalog category. (optional)
+let platform = "platform_example" // String | Catalog platform. (optional)
+let q = "q_example" // String | Catalog q. (optional)
+let limit = 987 // Int | Catalog limit. (optional)
+let cursor = "cursor_example" // String | Catalog cursor. (optional)
+
+// Read Data platforms
+FarlookAPI.dataPlatforms(category: category, platform: platform, q: q, limit: limit, cursor: cursor) { (response, error) in
+    guard error == nil else {
+        print(error)
+        return
+    }
+
+    if (response) {
+        dump(response)
+    }
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **category** | **String** | Catalog category. | [optional]
+ **platform** | **String** | Catalog platform. | [optional]
+ **q** | **String** | Catalog q. | [optional]
+ **limit** | **Int** | Catalog limit. | [optional]
+ **cursor** | **String** | Catalog cursor. | [optional]
+
+### Return type
+
+**[String: AnyCodable]**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
